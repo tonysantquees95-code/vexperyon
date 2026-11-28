@@ -2,6 +2,11 @@
 
 Ferramenta interna da Vetorial Tech, em **fase de prova de conexão**.
 
+## Laboratório de testes (caminho atual)
+`laboratorio/`: um Android virtual no GitHub Actions segue um roteiro, toca, digita e captura telas. O último resultado fica no ramo `resultados`. **Só dados falsos:** o repositório é público.
+
+A ponte abaixo está parada e nunca foi publicada.
+
 ## O que existe hoje
 `ponte/`: um Worker com login (OAuth) e um único comando, `voce_esta_ai`. **Não há acesso a nenhum celular.**
 
