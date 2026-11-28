@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vexperyon Painel</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--f:#000;--p:#0a0d14;--p2:#0e121b;--b:#22304d;--t:#eef3fb;--s:#9fb0cc;--c:#22d3ee;--v:#8b5cf6;--ok:#34d399;--av:#fbbf24;--er:#f87171}
+body{background:#05070f;color:var(--t);font-family:Inter,system-ui,sans-serif;padding:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+#tam{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+#tam button,.chip{background:var(--p2);border:1px solid var(--b);border-radius:12px;padding:8px 12px;font-size:13px}
+#tam button[aria-pressed=true]{border:2px solid var(--c);background:#0b2830;font-weight:700}
+#tam button[aria-pressed=true]::before{content:"✓ "}
+#med{text-align:center;color:var(--s);font-size:12px;margin-bottom:10px}
+#palco{width:100%;overflow:hidden;position:relative}
+#aparelho{position:absolute;top:0;transform-origin:top left;border:1px solid #33415f;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;background:var(--f)}
+.barra{flex:none;height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#111;font-size:12px;color:#ccc}
+.nav3{height:44px;justify-content:space-around;font-size:16px}
+#app{flex:1;min-height:0;container-type:size;display:flex}
+.casca{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+header{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--b)}
+header b{font-size:17px;display:block}header small{color:var(--s);font-size:12px}
+.demo{margin-left:auto;border:1px solid var(--av);color:var(--av);border-radius:99px;padding:3px 9px;font-size:11px}
+main{flex:1;overflow-y:auto;padding:14px;min-height:0}
+nav{display:flex;gap:8px;padding:8px;border-top:1px solid var(--b);background:var(--p)}
+nav button{flex:1;background:none;border:1px solid transparent;border-radius:12px;padding:6px;font-size:12px;color:var(--s);display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button[aria-current=page]{color:var(--t);border-color:var(--c);background:#0b2830;font-weight:700}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cartao{background:linear-gradient(180deg,#ffffff0d,#ffffff04);border:1px solid var(--b);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin-bottom:6px}p{color:var(--s);font-size:13px;line-height:1.45}
+.opcoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip[aria-pressed=true]{border:2px solid var(--c);background:#0b2830;font-weight:700}
+.chip[aria-pressed=true]::before{content:"✓ "}.chip:disabled{opacity:.5;cursor:default}
+.principal{width:100%;border:0;border-radius:14px;padding:13px;font-weight:800;color:#03121a;background:linear-gradient(90deg,var(--c),#60a5fa,#a78bfa)}
+.principal:disabled{opacity:.55;cursor:default}
+.segundo{width:100%;border:1px solid var(--b);background:var(--p2);border-radius:14px;padding:11px;margin-top:8px}
+.passo{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--p2);border:1px solid var(--b);border-radius:12px;padding:10px;margin-bottom:8px;font-size:13px}
+.passo[aria-pressed=true]{border:2px solid var(--c)}
+.passo span{flex:1}.passo em{font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+.passou{color:var(--ok)}.falhou{color:var(--er)}.andando{color:var(--av)}.nao{color:var(--s)}
+.captura img{display:block;margin:0 auto;max-width:100%;max-height:62cqh;border-radius:12px;border:1px solid var(--b)}
+.captura p{text-align:center;margin-top:6px}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.numeros div{border:1px solid var(--b);border-radius:12px;padding:8px;text-align:center;font-size:11px;color:var(--s)}.numeros strong{display:block;font-size:22px;color:var(--t)}
+textarea{width:100%;height:150px;margin-top:8px;background:var(--p2);color:var(--t);border:1px solid var(--b);border-radius:12px;padding:10px;font:12px ui-monospace,monospace}
+.duas{display:grid;gap:12px;align-content:start}
+.ponte{width:44px;height:44px;flex:none}
+.dado{opacity:0}.rodando .dado{opacity:1;animation:vai 1.4s linear infinite}.dado+.dado{animation-delay:.7s!important}
+@keyframes vai{0%{offset-distance:0%}100%{offset-distance:100%}}
+.dado{offset-path:path("M104 172 C130 66 270 66 296 172")}
+@media(prefers-reduced-motion:reduce){.rodando .dado{animation:none;opacity:0}}
+@container (min-width:640px){
+ .duas{grid-template-columns:1fr 1fr;align-items:start}
+ .captura{position:sticky;top:0}
+}
+@container (min-width:900px){
+ .casca{display:grid;grid-template-columns:200px 1fr;grid-template-rows:auto 1fr}
+ header{grid-column:1/3}
+ nav{flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--b)}
+ nav button{flex:none;flex-direction:row;gap:10px;font-size:14px;padding:10px 12px}
+ main{padding:20px}.duas{max-width:1000px}
+}
+@container (max-height:430px){header{padding:5px 12px}.ponte{width:30px;height:30px}nav button{flex-direction:row;justify-content:center}.captura img{max-height:80cqh}}
+</style></head><body>
+<div id="tam" role="group" aria-label="Tamanho da tela"></div><div id="med"></div>
+<div id="palco"><div id="aparelho">
+<div class="barra" id="topo"><span>00:30</span><span>▮▮▮ 82%</span></div>
+<div id="app"><div class="casca">
+<header><svg class="ponte" viewBox="70 50 260 300" aria-hidden="true"><defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="80" y1="80" x2="320" y2="320"><stop offset="0" stop-color="#35e0d0"/><stop offset=".5" stop-color="#3d8bff"/><stop offset="1" stop-color="#a66bff"/></linearGradient></defs>
+<path d="M104 172 L200 316 L296 172" stroke="url(#g)" fill="none" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 172 C130 66 270 66 296 172" stroke="url(#g)" fill="none" stroke-width="12"/><circle cx="104" cy="172" r="25" fill="#35e0d0"/><circle cx="296" cy="172" r="25" fill="#a66bff"/><path d="M200,140 Q203,173 236,176 Q203,179 200,212 Q197,179 164,176 Q197,173 200,140Z" fill="#fff"/><circle class="dado" r="13" fill="#fff"/><circle class="dado" r="13" fill="#fff"/></svg>
+<div><b>Vexperyon</b><small>Seu app testado na nuvem</small></div><span class="demo">Demonstração</span></header>
+<nav id="menu"></nav><main id="tela" aria-live="polite"></main>
+</div></div>
+<div class="barra nav3" id="base"><span>|||</span><span>○</span><span>‹</span></div>
+</div></div>
+<script>
+const FOTOS=__FOTOS__, DADOS=__DADOS__;
+const NOME={passou:"✓ Passou",falhou:"✕ Falhou",andando:"● Testando",nao:"Não testado"};
+let aba="inicio", sel=0, anda=-1, relogio=null;
+const $=s=>document.querySelector(s);
+// ordem no celular: conteúdo em cima, menu embaixo
+const estilo=document.createElement("style"); estilo.textContent="@container (max-width:899px){nav{order:2}main{order:1}}"; document.head.append(estilo);
+const ICON={inicio:'<path d="M7 5l12 7-12 7z"/>',rodada:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>',historico:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'};
+function menu(){$("#menu").innerHTML=[["inicio","Início"],["rodada","Rodada"],["historico","Histórico"]].map(([i,n])=>`<button data-aba="${i}" ${aba===i?'aria-current="page"':''}><svg viewBox="0 0 24 24">${ICON[i]}</svg>${n}</button>`).join("")}
+function estado(i){return anda<0?DADOS.passos[i].resultado:i<anda?DADOS.passos[i].resultado:i===anda?"andando":"nao"}
+function relatorio(){return `Vexperyon: relatório da rodada\nApp: Vindex ${DADOS.versao} (Android virtual, Pixel 6, 3 botões)\nQueda detectada: ${DADOS.houve_queda?"sim":"não"}. App aberto no fim: ${DADOS.app_aberto_no_fim?"sim":"não"}.\n`+DADOS.passos.map(p=>`${p.n}. ${p.passo}: ${p.resultado}${p.motivo?" ("+p.motivo+")":""}`).join("\n")+"\nNão testado: o que vem depois do login, outros tamanhos de tela e aparelho real."}
+function desenhar(){
+ menu(); $(".casca").classList.toggle("rodando",anda>=0);
+ const t=$("#tela");
+ if(aba==="inicio") t.innerHTML=`<div class="duas"><section class="cartao"><h2>O que vamos testar?</h2><p>Escolha o app e o sistema.</p>
+  <div class="opcoes"><button class="chip" aria-pressed="true">Vindex</button><button class="chip" disabled>Outros apps: depois</button></div>
+  <div class="opcoes"><button class="chip" aria-pressed="true">Android</button><button class="chip" disabled>Windows: em prova</button></div>
+  <div class="opcoes"><button class="chip" aria-pressed="true">Até o login</button><button class="chip" disabled>Com conta de teste: depois</button></div>
+  <button class="principal" id="testar" ${anda>=0?"disabled":""}>${anda>=0?"Testando…":"Testar"}</button><p style="margin-top:8px">Nesta prévia, o botão repete a última rodada real. Ele ainda não inicia um teste.</p></section>
+  <section class="cartao"><h2>Última rodada</h2><p>Vindex ${DADOS.versao} · Android virtual</p>${numeros()}<button class="segundo" data-aba="rodada">Ver telas</button></section></div>`;
+ else if(aba==="rodada") t.innerHTML=`<div class="duas"><section><div class="cartao"><h2>${anda>=0?"Repetindo a rodada":"Vindex "+DADOS.versao}</h2><p>${anda>=0?"Passo "+(anda+1)+" de "+DADOS.passos.length:"Sem erro detectado nestes passos não significa app sem erros."}</p></div>
+  ${DADOS.passos.map((p,i)=>`<button class="passo" data-passo="${i}" aria-pressed="${sel===i}"><span>${p.n}. ${p.passo}</span><em class="${estado(i)}">${NOME[estado(i)]}</em></button>`).join("")}
+  <button class="principal" id="copiar">Copiar relatório</button><button class="segundo" disabled>Enviar para o Claude (PDF): próxima etapa</button><div id="aviso"></div></section>
+  <section class="captura cartao"><img src="${FOTOS[sel]}" alt="Captura do passo ${sel+1}: ${DADOS.passos[sel].passo}"><p>Passo ${sel+1}: ${DADOS.passos[sel].passo}</p></section></div>`;
+ else t.innerHTML=`<div class="duas"><section class="cartao"><h2>Vindex ${DADOS.versao}</h2><p>Android virtual · até o login</p>${numeros()}<button class="segundo" data-aba="rodada">Abrir rodada</button></section><section class="cartao"><h2>Próximas rodadas</h2><p>O servidor vai guardar as 3 últimas rodadas de cada app. As rodadas novas aparecem aqui quando o painel estiver ligado ao servidor.</p></section></div>`;
+}
+function numeros(){const n=r=>DADOS.passos.filter(p=>p.resultado===r).length;return `<div class="numeros"><div><strong class="passou">${n("passou")}</strong>passaram</div><div><strong>${n("falhou")}</strong>falharam</div><div><strong>${n("não testado")}</strong>não testados</div></div>`}
+$("#app").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.aba){aba=b.dataset.aba;desenhar();$("#tela").scrollTop=0}
+ else if(b.dataset.passo){sel=+b.dataset.passo;const y=$("#tela").scrollTop;desenhar();const t=$("#tela");t.scrollTop=y;
+   if($("#app").clientWidth<640){const c=$(".captura");$(".captura img").decode().catch(()=>{}).then(()=>t.scrollTop+=(c.getBoundingClientRect().top-t.getBoundingClientRect().top)/(+($("#aparelho").style.transform.match(/[\d.]+/)||[1])[0])-8)}}
+ else if(b.id==="testar"){aba="rodada";anda=0;sel=0;desenhar();relogio=setInterval(()=>{anda++;if(anda>=DADOS.passos.length){anda=-1;clearInterval(relogio)}else sel=anda;if(aba==="rodada"){const y=$("#tela").scrollTop;desenhar();$("#tela").scrollTop=y}else desenhar()},1600)}
+ else if(b.id==="copiar"){const manual=()=>{$("#aviso").innerHTML='<p>Toque e segure para copiar:</p><textarea readonly></textarea>';$("#aviso textarea").value=relatorio()};
+   try{navigator.clipboard.writeText(relatorio()).then(()=>$("#aviso").innerHTML='<p class="passou">Relatório copiado.</p>',manual)}catch{manual()}}
+});
+const TAM=[["Celular",360,780,1],["Pequeno",320,640,1],["Deitado",780,360,1],["Tablet",800,1180,1],["Tablet deitado",1180,800,1],["Computador",1366,768,0],["Janela mínima",420,600,0]];
+let tam=0;
+function medir(){const [n,w,h,android]=TAM[tam];const barras=android?72:0;const a=$("#aparelho");
+ $("#topo").style.display=$("#base").style.display=android?"flex":"none";
+ a.style.width=w+2+"px";a.style.height=h+2+"px";
+ const L=$("#palco").clientWidth;const e=Math.min(1,L/(w+2));a.style.transform=`scale(${e})`;a.style.left=Math.max(0,(L-(w+2)*e)/2)+"px";$("#palco").style.height=(h+2)*e+"px";
+ $("#med").textContent=`${w} × ${h}`+(android?" · barras do Android simuladas":" · janela do Windows")+(e<1?` · reduzido para ${Math.round(e*100)}%`:"")}
+$("#tam").innerHTML=TAM.map((t,i)=>`<button data-t="${i}" aria-pressed="${i===0}">${t[0]}</button>`).join("");
+$("#tam").onclick=e=>{const b=e.target.closest("button");if(!b)return;tam=+b.dataset.t;[...$("#tam").children].forEach((c,i)=>c.setAttribute("aria-pressed",i===tam));medir()};
+addEventListener("resize",medir);desenhar();medir();
+</script></body></html>

@@ -1,5 +1,5 @@
 name: Laboratório de testes
-# Repositório público: capturas e logs ficam visíveis. Só dados falsos, nunca conta ou senha real.
+# Repositório público: o log fica visível (só nomes dos passos). Capturas e textos das telas vão para o servidor.
 on:
   workflow_dispatch:
   push:
@@ -7,6 +7,7 @@ on:
     paths: ["laboratorio/**", ".github/workflows/laboratorio.yml"]
 permissions:
   contents: read
+  id-token: write # identidade para enviar o resultado ao servidor
 concurrency:
   group: laboratorio
   cancel-in-progress: true
@@ -31,6 +32,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Testar no Android virtual
+        id: testar
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
         with:
           api-level: 34
@@ -43,33 +45,9 @@ jobs:
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
             adb install -r app.apk
             python3 -I laboratorio/testar.py laboratorio/roteiros/vindex.json saida
-      - uses: actions/upload-artifact@v4
+      # Nada de anexo nem ramo: o repositório é público. O resultado vai só para o servidor da Vetorial.
+      - name: Guardar o resultado no servidor (privado)
         if: always()
-        with:
-          name: resultado
-          path: saida
-          retention-days: 7
-  devolver:
-    # separado: só este passo pode gravar, e ele não roda nenhum código de terceiros além do GitHub
-    needs: testar
-    if: always()
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: resultado
-          path: res
-      - name: Guardar só o último resultado no ramo "resultados"
         env:
-          GH_TOKEN: ${{ github.token }}
-          SITUACAO: ${{ needs.testar.result }}
-        run: |
-          mkdir -p res && cd res
-          printf '%s\n%s\n' "$SITUACAO" "$GITHUB_SHA" > situacao.txt
-          git init -q -b resultados
-          git add -A
-          git -c user.name=laboratorio -c user.email=laboratorio@users.noreply.github.com commit -qm "Resultado da rodada $GITHUB_RUN_NUMBER"
-          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" resultados
+          SITUACAO: ${{ steps.testar.outcome }}
+        run: python3 -I laboratorio/enviar.py saida vindex "$SITUACAO"

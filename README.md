@@ -3,7 +3,7 @@
 Ferramenta interna da Vetorial Tech, em **fase de prova de conexão**.
 
 ## Laboratório de testes (caminho atual)
-`laboratorio/`: um Android virtual no GitHub Actions segue um roteiro, toca, digita e captura telas. O último resultado fica no ramo `resultados`. **Só dados falsos:** o repositório é público.
+`laboratorio/`: um Android virtual no GitHub Actions segue um roteiro, toca, digita e captura telas. O resultado vai para o servidor da Vetorial (só o administrador lê; 3 rodadas por app). O repositório é público: o log mostra só os nomes dos passos. **Ainda só dados falsos.**
 
 A ponte abaixo está parada e nunca foi publicada.
 
