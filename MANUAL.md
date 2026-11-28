@@ -9,6 +9,7 @@ Nos *Secrets* do Actions deste repositório: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE
 ## Últimas movimentações
 | Data | O que mudou | Onde |
 |---|---|---|
+| 2026-11-28 | Painel com login e histórico real: o código mora no `vetorial-servidor` (`servidor/src/vexperyon/painel.js`), no endereço `/vexperyon` do servidor. Aqui fica só o montador da demonstração. | `painel/montar.mjs` |
 | 2026-11-28 | Resultados privados: vão para o servidor da Vetorial; fim dos anexos e do ramo `resultados` | `laboratorio/enviar.py`, workflow |
 | 2026-11-27 | Ponte de teste com login, comando único e publicação manual | `ponte/`, `.github/workflows/ponte.yml` |
 | 2026-11-27 | Mudança de caminho: laboratório de testes com emulador no GitHub Actions | `laboratorio/`, `.github/workflows/laboratorio.yml` |
