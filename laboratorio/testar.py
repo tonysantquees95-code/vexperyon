@@ -160,6 +160,17 @@ for i, p in enumerate(roteiro.get("passos", []), 1) if not roteiro.get("explorar
     elif ok and p["acao"] != "esperar" and not efeito(p):
         ok = False; reg["motivo"] = "tocou, mas o efeito esperado não apareceu"
     elif not ok: reg["motivo"] = "elemento não encontrado"
+    if not ok:
+        # diz só o motivo provável (nunca o conteúdo do registro do aparelho)
+        if not adb("shell", "pidof", pacote).strip():
+            registro = adb("logcat", "-d", "-b", "main,system,events").decode(errors="replace")
+            linhas = [l.lower() for l in registro.splitlines() if pacote in l]
+            causas = {"falta de memória no emulador": ("lowmemorykiller", "lmk"), "app sem resposta (ANR)": ("anr in",),
+                      "o processo caiu": ("has died", "am_crash", "fatal signal"), "o sistema encerrou o app": ("force stop", "am_kill", "killing")}
+            causa = next((c for c, sinais in causas.items() if any(x in l for l in linhas for x in sinais)), "causa não identificada")
+            reg["motivo"] += f" [o app não estava mais aberto: {causa}]"
+        else:
+            reg["motivo"] += " [o app continuava aberto]"
     reg["resultado"] = "passou" if ok else "falhou"
     reg["segundos"] = round(time.time() - inicio, 1)
     foto(f"{i:02d}")
