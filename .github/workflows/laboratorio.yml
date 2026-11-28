@@ -14,7 +14,7 @@ concurrency:
 jobs:
   testar:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     name: ${{ matrix.app }}
     strategy:
       fail-fast: false

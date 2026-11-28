@@ -78,7 +78,7 @@ def foto(nome):
 # Exploração: para apps sem roteiro próprio. Só toca em botões desta lista (nada de entrar, criar conta, comprar,
 # apagar ou conceder permissão) e digita um e-mail falso sem enviar.
 SEGUROS = ["não permitir", "don't allow", "agora não", "depois", "pular", "li e aceito", "li e concordo", "aceitar e continuar",
-           "aceito os termos", "próximo", "continuar", "avançar", "começar", "entendi", "ok, entendi", "fechar"]
+           "aceito os termos", "velox gaming", "próximo", "continuar", "avançar", "começar", "entendi", "ok, entendi", "fechar"]
 EMAIL_FALSO = "teste@exemplo.invalid"
 
 def primeiro_pacote():
@@ -95,15 +95,22 @@ def explorar():
         reg = {"n": len(passos) + 1, "passo": nome, "resultado": "passou" if ok else "falhou"}
         if motivo: reg["motivo"] = motivo
         passos.append(reg); foto(f'{reg["n"]:02d}')
-    time.sleep(15)
+    prazo = time.time() + 600  # nunca passa de 10 minutos por app
+    # espera até 90 s o app mostrar algum texto (abertura lenta no emulador não é falha)
+    time.sleep(10)
     lista = nos()
+    while not any(rotulo(n) for n in lista) and time.time() < prazo - 510:
+        time.sleep(5); lista = nos()
     anotar("Abrir o app", any(rotulo(n) for n in lista), None if any(rotulo(n) for n in lista) else "a tela não mostrou nenhum texto")
     tocados = {}
-    while len(passos) < 18:
+    avisos = 0; paciencia = 2
+    while len(passos) < 18 and time.time() < prazo:
         lista = nos()
         if any("isn't responding" in n.get("text", "") for n in lista):
             alvo = escolher(lista, "wait")
-            if alvo is not None: adb("shell", "input", "tap", *map(str, centro(alvo))); time.sleep(5); continue
+            if alvo is not None and avisos < 3:
+                avisos += 1; adb("shell", "input", "tap", *map(str, centro(alvo))); time.sleep(5); continue
+            anotar("O app continua respondendo", False, "o Android avisou que um app não está respondendo"); break
         campo = next((n for n in lista if "EditText" in n.get("class", "")), None)
         if campo is not None:
             adb("shell", "input", "tap", *map(str, centro(campo))); time.sleep(1.5)
@@ -116,7 +123,9 @@ def explorar():
         for texto in SEGUROS:
             alvo = next((n for n in lista if (rotulo(n) == texto or (texto.startswith("li e") and rotulo(n).startswith(texto))) and n.get("enabled") == "true"), None)
             if alvo is not None and tocados.get((texto, antes), 0) == 0: escolha = (texto, alvo); break
-        if escolha is None: break
+        if escolha is None:
+            if paciencia: paciencia -= 1; time.sleep(10); continue
+            break
         tocados[(escolha[0], antes)] = 1
         adb("shell", "input", "tap", *map(str, centro(escolha[1]))); time.sleep(5)
         mudou = textos_da_tela(nos()) != antes
