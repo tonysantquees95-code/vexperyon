@@ -1,0 +1,48 @@
+{
+  "passos": [
+    {
+      "n": 1,
+      "passo": "Abrir o app e ver a apresentação",
+      "resultado": "passou",
+      "segundos": 17.0
+    },
+    {
+      "n": 2,
+      "passo": "Tocar em Próximo",
+      "resultado": "passou",
+      "segundos": 8.2
+    },
+    {
+      "n": 3,
+      "passo": "Tocar em Pular",
+      "resultado": "passou",
+      "segundos": 7.6
+    },
+    {
+      "n": 4,
+      "passo": "Continuar na tela de permissões",
+      "resultado": "passou",
+      "segundos": 8.0
+    },
+    {
+      "n": 5,
+      "passo": "Marcar o aceite dos termos (só no emulador)",
+      "resultado": "passou",
+      "segundos": 7.5
+    },
+    {
+      "n": 6,
+      "passo": "Aceitar e continuar",
+      "resultado": "passou",
+      "segundos": 12.8
+    },
+    {
+      "n": 7,
+      "passo": "Digitar um e-mail falso, sem enviar",
+      "resultado": "passou",
+      "segundos": 11.2
+    }
+  ],
+  "app_aberto_no_fim": true,
+  "houve_queda": false
+}

@@ -1,0 +1,10 @@
+WebView | Vindex Universal Tools | [0,128][1080,2276] | ativo=true
+Image | Vindex Universal Tools | [49,198][139,288] | ativo=true
+Button | Pular | [879,191][1031,296] | ativo=true
+TextView | Otimizar | [417,1036][664,1122] | ativo=true
+TextView | Limpa o que sobra e libera espaço, mostrando antes o que será feito. | [49,1162][1031,1290] | ativo=true
+View | ›Abra a aba Otimizar e toque em analisar. | [94,1374][987,1430] | ativo=true
+View | ›Confira a lista e confirme: nada some sem a sua aprovação. | [94,1448][987,1556] | ativo=true
+TextView | Tela 2 de 9 | [49,2044][1031,2062] | ativo=true
+Button | ‹ Voltar | [49,2102][296,2235] | ativo=true
+Button | Próximo › | [325,2102][1031,2235] | ativo=true

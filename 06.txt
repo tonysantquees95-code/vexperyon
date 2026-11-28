@@ -1,0 +1,12 @@
+WebView | Vindex Universal Tools | [0,128][1080,2276] | ativo=true
+TextView | Vindex | [42,815][1042,902] | ativo=true
+TextView | UNIVERSAL TOOLS | [42,899][1042,944] | ativo=true
+TextView | Entre com o seu Vetorial ID, o mesmo da Vênus. | [42,941][1042,996] | ativo=true
+View | Entrar | [84,1080][997,1598] | ativo=true
+TextView | E-mail do Vetorial ID | [84,1083][417,1130] | ativo=true
+TextView | Senha | [84,1283][189,1330] | ativo=true
+Button | Entrar | [84,1479][997,1598] | ativo=true
+TextView | Não tem conta? Crie na Vênus ou  | [42,1682][519,1721] | ativo=true
+View | no site do Vetorial ID | [517,1682][811,1721] | ativo=true
+TextView | no site do Vetorial ID | [517,1682][811,1721] | ativo=true
+TextView | : o cadastro vale para todos os apps. Esqueceu a senha? Recupere por e-mail ou SMS no mesmo site. | [60,1682][1039,1805] | ativo=true

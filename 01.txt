@@ -1,0 +1,10 @@
+WebView | Vindex Universal Tools | [0,128][1080,2276] | ativo=true
+Image | Vindex Universal Tools | [49,198][139,288] | ativo=true
+Button | Pular | [879,191][1031,296] | ativo=true
+TextView | Bem-vindo ao Vindex | [236,978][845,1065] | ativo=true
+TextView | O organizador que cuida dos seus arquivos, do espaço e do desempenho, no celular e no computador. | [49,1104][1031,1296] | ativo=true
+View | ›Deslize ou toque em Próximo para conhecer as funções. | [94,1380][987,1487] | ativo=true
+View | ›Você pode rever esta apresentação quando quiser, em Ajustes › Sobre o Vindex. | [94,1506][987,1613] | ativo=true
+TextView | Tela 1 de 9 | [49,2044][1031,2062] | ativo=true
+Button | ‹ Voltar | [49,2102][296,2235] | ativo=false
+Button | Próximo › | [325,2102][1031,2235] | ativo=true
