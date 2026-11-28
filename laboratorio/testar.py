@@ -115,7 +115,8 @@ def explorar():
         if campo is not None:
             adb("shell", "input", "tap", *map(str, centro(campo))); time.sleep(1.5)
             adb("shell", "input", "text", EMAIL_FALSO); time.sleep(3)
-            achou = any(EMAIL_FALSO in (n.get("text", "") + n.get("content-desc", "")) for n in nos())
+            # campo com limite de letras (ex.: nome de até 12) corta o texto: basta o começo aparecer
+            achou = any(EMAIL_FALSO[:10] in (n.get("text", "") + n.get("content-desc", "")) for n in nos())
             anotar("Digitar um e-mail falso no primeiro campo, sem enviar", achou, None if achou else "o texto não apareceu no campo")
             break
         antes = textos_da_tela(lista)
