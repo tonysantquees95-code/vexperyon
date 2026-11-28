@@ -75,11 +75,62 @@ def foto(nome):
               for n in nos() if n.get("text") or n.get("content-desc")]
     (saida / f"{nome}.txt").write_text("\n".join(textos) + "\n")
 
-pacote = roteiro["pacote"]
+# Exploração: para apps sem roteiro próprio. Só toca em botões desta lista (nada de entrar, criar conta, comprar,
+# apagar ou conceder permissão) e digita um e-mail falso sem enviar.
+SEGUROS = ["não permitir", "don't allow", "agora não", "depois", "pular", "li e aceito", "li e concordo", "aceitar e continuar",
+           "aceito os termos", "próximo", "continuar", "avançar", "começar", "entendi", "ok, entendi", "fechar"]
+EMAIL_FALSO = "teste@exemplo.invalid"
+
+def primeiro_pacote():
+    linhas = adb("shell", "pm", "list", "packages", "-3").decode(errors="replace").split()
+    instalados = [l.split(":", 1)[1] for l in linhas if l.startswith("package:")]
+    return next((p for p in instalados if "vetorial" in p or "venus" in p or "sextafeira" in p), instalados[0] if instalados else "")
+
+def textos_da_tela(lista):
+    return "|".join(f'{rotulo(n)}{n.get("checked")}{n.get("enabled")}' for n in lista if rotulo(n))
+
+def explorar():
+    global parou
+    def anotar(nome, ok, motivo=None):
+        reg = {"n": len(passos) + 1, "passo": nome, "resultado": "passou" if ok else "falhou"}
+        if motivo: reg["motivo"] = motivo
+        passos.append(reg); foto(f'{reg["n"]:02d}')
+    time.sleep(15)
+    lista = nos()
+    anotar("Abrir o app", any(rotulo(n) for n in lista), None if any(rotulo(n) for n in lista) else "a tela não mostrou nenhum texto")
+    tocados = {}
+    while len(passos) < 18:
+        lista = nos()
+        if any("isn't responding" in n.get("text", "") for n in lista):
+            alvo = escolher(lista, "wait")
+            if alvo is not None: adb("shell", "input", "tap", *map(str, centro(alvo))); time.sleep(5); continue
+        campo = next((n for n in lista if "EditText" in n.get("class", "")), None)
+        if campo is not None:
+            adb("shell", "input", "tap", *map(str, centro(campo))); time.sleep(1.5)
+            adb("shell", "input", "text", EMAIL_FALSO); time.sleep(3)
+            achou = any(EMAIL_FALSO in (n.get("text", "") + n.get("content-desc", "")) for n in nos())
+            anotar("Digitar um e-mail falso no primeiro campo, sem enviar", achou, None if achou else "o texto não apareceu no campo")
+            break
+        antes = textos_da_tela(lista)
+        escolha = None
+        for texto in SEGUROS:
+            alvo = next((n for n in lista if (rotulo(n) == texto or (texto.startswith("li e") and rotulo(n).startswith(texto))) and n.get("enabled") == "true"), None)
+            if alvo is not None and tocados.get((texto, antes), 0) == 0: escolha = (texto, alvo); break
+        if escolha is None: break
+        tocados[(escolha[0], antes)] = 1
+        adb("shell", "input", "tap", *map(str, centro(escolha[1]))); time.sleep(5)
+        mudou = textos_da_tela(nos()) != antes
+        anotar(f'Tocar em "{escolha[0]}"', mudou, None if mudou else "tocou e a tela não mudou")
+    # Voltar do Android não pode derrubar o app com erro
+    adb("shell", "input", "keyevent", "4"); time.sleep(4)
+    anotar("Botão Voltar do Android", True)
+
+pacote = roteiro.get("pacote") or primeiro_pacote()
 adb("logcat", "-c")
 adb("shell", "monkey", "-p", pacote, "-c", "android.intent.category.LAUNCHER", "1")
 parou = False
-for i, p in enumerate(roteiro["passos"], 1):
+if roteiro.get("explorar"): explorar()
+for i, p in enumerate(roteiro.get("passos", []), 1) if not roteiro.get("explorar") else []:
     reg = {"n": i, "passo": p["nome"], "resultado": "não testado"}
     passos.append(reg)
     if parou: continue
@@ -109,4 +160,5 @@ queda = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
 vivo = bool(adb("shell", "pidof", pacote).strip())
 (saida / "resultado.json").write_text(json.dumps({"passos": passos, "app_aberto_no_fim": vivo, "houve_queda": pacote in queda}, ensure_ascii=False, indent=2))
 print(json.dumps(passos, ensure_ascii=False, indent=2))
-sys.exit(1 if any(p["resultado"] == "falhou" for p in passos) else 0)
+print(f"RESUMO pacote={pacote} telas={len(passos)} falhas={sum(p['resultado'] == 'falhou' for p in passos)} queda={'sim' if pacote in queda else 'nao'} aberto_no_fim={'sim' if vivo else 'nao'}")
+sys.exit(1 if pacote in queda or any(p["resultado"] == "falhou" for p in passos) else 0)

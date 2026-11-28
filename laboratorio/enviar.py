@@ -27,7 +27,8 @@ def enviar(consulta, corpo):
             time.sleep(5)
 
 pasta, app, situacao = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-base = {"rodada": os.environ["GITHUB_RUN_ID"], "app": app}
+# vários apps na mesma execução: cada um precisa do seu número de rodada
+base = {"rodada": int(os.environ["GITHUB_RUN_ID"]) * 100 + int(os.environ.get("INDICE", "0")), "app": app}
 arquivos = sorted(p for p in pasta.iterdir() if p.is_file() and NOME.match(p.name))
 for p in arquivos:
     enviar({**base, "arquivo": p.name}, p.read_bytes() or b"\n")

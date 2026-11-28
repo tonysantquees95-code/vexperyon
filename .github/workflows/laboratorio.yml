@@ -15,17 +15,34 @@ jobs:
   testar:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    name: ${{ matrix.app }}
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include:
+          - { app: vindex, repo: Vindex, apk: Vindex.apk, roteiro: vindex, indice: 1 }
+          - { app: venus, repo: Venus-core, apk: Venus.apk, roteiro: explorar, indice: 2 }
+          - { app: vortex, repo: Vortex, apk: Vortex.apk, roteiro: explorar, indice: 3 }
+          - { app: velox, repo: Velox-gaming-search, apk: Velox.apk, roteiro: explorar, indice: 4 }
+          - { app: voxix, repo: voxix, apk: Voxix.apk, roteiro: explorar, indice: 5 }
+          - { app: vyntem, repo: vyntem, apk: Vyntem.apk, roteiro: explorar, indice: 6 }
+          - { app: vspace, repo: v-space, apk: V-Space.apk, roteiro: explorar, indice: 7 }
+          - { app: drive, repo: vetorial-drive, apk: VetorialDrive.apk, roteiro: explorar, indice: 8 }
+          - { app: vetogoshi, repo: vetogoshi, apk: Vetogoshi.apk, roteiro: explorar, indice: 9 }
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Baixar o APK publicado do Vindex
+      - name: Baixar o APK publicado
         env:
           GH_TOKEN: ${{ github.token }}
+          REPO: tonysantquees95-code/${{ matrix.repo }}
+          APK: ${{ matrix.apk }}
         run: |
           mkdir -p saida
-          gh release view --repo tonysantquees95-code/Vindex --json tagName -q .tagName > saida/versao.txt
-          gh release download "$(cat saida/versao.txt)" --repo tonysantquees95-code/Vindex --pattern Vindex.apk --output app.apk
+          gh release view --repo "$REPO" --json tagName -q .tagName > saida/versao.txt
+          gh release download "$(cat saida/versao.txt)" --repo "$REPO" --pattern "$APK" --output app.apk
       - name: Ligar a aceleração (KVM)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -44,10 +61,12 @@ jobs:
           script: |
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
             adb install -r app.apk
-            python3 -I laboratorio/testar.py laboratorio/roteiros/vindex.json saida
+            python3 -I laboratorio/testar.py laboratorio/roteiros/${{ matrix.roteiro }}.json saida
       # Nada de anexo nem ramo: o repositório é público. O resultado vai só para o servidor da Vetorial.
       - name: Guardar o resultado no servidor (privado)
         if: always()
         env:
           SITUACAO: ${{ steps.testar.outcome }}
-        run: python3 -I laboratorio/enviar.py saida vindex "$SITUACAO"
+          APP: ${{ matrix.app }}
+          INDICE: ${{ matrix.indice }}
+        run: python3 -I laboratorio/enviar.py saida "$APP" "$SITUACAO"
