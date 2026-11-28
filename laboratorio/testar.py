@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Vexperyon · laboratório: segue um roteiro num emulador, tocando e capturando telas."""
-import json, re, subprocess, sys, time
+import json, os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -179,6 +179,17 @@ for i, p in enumerate(roteiro.get("passos", []), 1) if not roteiro.get("explorar
     reg["segundos"] = round(time.time() - inicio, 1)
     foto(f"{i:02d}")
     if not ok and not p.get("opcional"): parou = True
+
+# Falha conhecida do emulador: o serviço de fontes do Google reinicia e o Android fecha junto quem o usa.
+# Só nesse caso o teste recomeça do zero, uma única vez.
+if any(p["resultado"] == "falhou" for p in passos) and not os.environ.get("REPETIDO") \
+        and "depends on provider com.google.android.gms" in adb("logcat", "-d", "-b", "main,system,events").decode(errors="replace"):
+    print("REPETINDO: o serviço do Google do emulador reiniciou e fechou o app", flush=True)
+    time.sleep(60); adb("shell", "pm", "clear", pacote); adb("logcat", "-b", "all", "-c")
+    for velho in saida.glob("[0-9][0-9].*"): velho.unlink()
+    adb("shell", "monkey", "-p", pacote, "-c", "android.intent.category.LAUNCHER", "1")
+    os.environ["REPETIDO"] = "1"; sys.stdout.flush()
+    os.execv(sys.executable, [sys.executable, "-I", *sys.argv])
 
 queda = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
 (saida / "quedas.txt").write_text(queda[-20000:])
