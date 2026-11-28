@@ -169,6 +169,10 @@ for i, p in enumerate(roteiro.get("passos", []), 1) if not roteiro.get("explorar
                       "o processo caiu": ("has died", "am_crash", "fatal signal"), "o sistema encerrou o app": ("force stop", "am_kill", "killing")}
             causa = next((c for c, sinais in causas.items() if any(x in l for l in linhas for x in sinais)), "causa não identificada")
             reg["motivo"] += f" [o app não estava mais aberto: {causa}]"
+            # só o motivo que o próprio Android dá ao encerrar o processo (texto do sistema, sem dados da tela)
+            razoes = [m.group(1).strip()[:90] for l in registro.splitlines() if pacote in l
+                      for m in [re.search(r"am_(?:kill|proc_died|crash|anr)\s*:\s*\[(.*)\]", l), re.search(r"(?:Killing \d+:\S+ \(adj -?\d+\): |Force stopping \S+ [^:]*: )(.*)$", l)] if m]
+            for r in razoes[-6:]: print("ENCERRAMENTO " + r)
         else:
             reg["motivo"] += " [o app continuava aberto]"
     reg["resultado"] = "passou" if ok else "falhou"
