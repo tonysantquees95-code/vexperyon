@@ -1,0 +1,55 @@
+name: Publicar ponte de teste
+# Só roda quando alguém manda (botão "Run workflow"). Repositório público: o endereço da ponte NÃO pode sair no log.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ponte
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: ponte
+    env:
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Testar antes de publicar
+        run: npm test
+      - name: Publicar sem expor o endereço
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          VEXPERYON_SENHA: ${{ secrets.VEXPERYON_SENHA }}
+        run: |
+          falha(){ echo "::error::$1"; exit 1; }
+          test -n "$CLOUDFLARE_API_TOKEN" || falha "Falta o segredo CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || falha "Falta o segredo CLOUDFLARE_ACCOUNT_ID"
+          [ "${#VEXPERYON_SENHA}" -ge 20 ] || falha "VEXPERYON_SENHA precisa ter 20 caracteres ou mais"
+          lista=$(npx wrangler kv namespace list 2>/dev/null) || falha "Não consegui listar o KV. Confira a permissão do token."
+          nome=vexperyon-ponte-oauth
+          id=$(printf '%s' "$lista" | jq -r --arg n "$nome" '.[] | select(.title==$n) | .id')
+          if [ -z "$id" ]; then
+            npx wrangler kv namespace create "$nome" >/dev/null 2>&1 || falha "Não consegui criar o KV."
+            id=$(npx wrangler kv namespace list 2>/dev/null | jq -r --arg n "$nome" '.[] | select(.title==$n) | .id')
+          fi
+          test -n "$id" || falha "KV não encontrado."
+          echo "::add-mask::$id"
+          sed -i "s/ID_PREENCHIDO_NA_PUBLICACAO/$id/" wrangler.jsonc
+          umask 077
+          jq -n '{VEXPERYON_SENHA: env.VEXPERYON_SENHA}' > "$RUNNER_TEMP/segredos.json"
+          if npx wrangler deploy --secrets-file "$RUNNER_TEMP/segredos.json" > "$RUNNER_TEMP/saida.txt" 2>&1; then
+            echo "Ponte publicada. O endereço está no painel do Cloudflare, em Workers, vexperyon-ponte."
+          else
+            grep -oE '\[code: [0-9]+\]' "$RUNNER_TEMP/saida.txt" | sort -u || true
+            rm -f "$RUNNER_TEMP/segredos.json" "$RUNNER_TEMP/saida.txt"
+            falha "A publicação falhou. Só o código do erro é mostrado, para não expor dados."
+          fi
+          rm -f "$RUNNER_TEMP/segredos.json" "$RUNNER_TEMP/saida.txt"
