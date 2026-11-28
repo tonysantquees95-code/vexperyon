@@ -40,6 +40,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
+            adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
             adb install -r app.apk
             python3 -I laboratorio/testar.py laboratorio/roteiros/vindex.json saida
       - uses: actions/upload-artifact@v4

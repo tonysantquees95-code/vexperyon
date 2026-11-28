@@ -1,12 +1,49 @@
 {
   "pacote": "tech.vetorial.vindex",
   "passos": [
-    { "nome": "Abrir o app e ver a apresentação", "acao": "esperar", "texto": "Pular" },
-    { "nome": "Tocar em Próximo", "acao": "tocar", "texto": "Próximo" },
-    { "nome": "Tocar em Pular", "acao": "tocar", "texto": "Pular" },
-    { "nome": "Continuar na tela de permissões", "acao": "tocar", "texto": "Continuar" },
-    { "nome": "Marcar o aceite dos termos (só no emulador)", "acao": "tocar", "texto": "Li e aceito" },
-    { "nome": "Aceitar e continuar", "acao": "tocar", "texto": "Aceitar e continuar", "pausa": 8 },
-    { "nome": "Digitar um e-mail falso, sem enviar", "acao": "digitar", "classe": "EditText", "valor": "teste@exemplo.invalid", "opcional": true }
+    {
+      "nome": "Abrir o app e ver a apresentação",
+      "acao": "esperar",
+      "texto": "Pular"
+    },
+    {
+      "nome": "Tocar em Próximo",
+      "acao": "tocar",
+      "texto": "Próximo",
+      "some": "Bem-vindo ao Vindex"
+    },
+    {
+      "nome": "Tocar em Pular",
+      "acao": "tocar",
+      "texto": "Pular",
+      "aparece": "Permissões"
+    },
+    {
+      "nome": "Continuar na tela de permissões",
+      "acao": "tocar",
+      "texto": "Continuar",
+      "aparece": "Termos de uso"
+    },
+    {
+      "nome": "Marcar o aceite dos termos (só no emulador)",
+      "acao": "tocar",
+      "texto": "Li e aceito",
+      "ativa": "Aceitar e continuar"
+    },
+    {
+      "nome": "Aceitar e continuar",
+      "acao": "tocar",
+      "texto": "Aceitar e continuar",
+      "pausa": 8,
+      "aparece": "Entre com o seu Vetorial ID"
+    },
+    {
+      "nome": "Digitar um e-mail falso, sem enviar",
+      "acao": "digitar",
+      "classe": "EditText",
+      "valor": "teste@exemplo.invalid",
+      "opcional": true,
+      "aparece": "teste@exemplo.invalid"
+    }
   ]
 }
