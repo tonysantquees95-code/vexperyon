@@ -2,6 +2,11 @@ name: Laboratório de testes
 # Repositório público: o log fica visível (só nomes dos passos). Capturas e textos das telas vão para o servidor.
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: App a testar (ou "todos")
+        type: string
+        default: todos
   push:
     branches: [main]
     paths: ["laboratorio/**", ".github/workflows/laboratorio.yml"]
@@ -9,27 +14,45 @@ permissions:
   contents: read
   id-token: write # identidade para enviar o resultado ao servidor
 concurrency:
-  group: laboratorio
+  group: laboratorio-${{ inputs.app || 'todos' }} # testar um app não cancela o teste de outro
   cancel-in-progress: true
 jobs:
+  escolher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      matriz: ${{ steps.montar.outputs.matriz }}
+    steps:
+      - id: montar
+        env:
+          PEDIDO: ${{ inputs.app || 'todos' }} # só entra como dado (nunca dentro do comando)
+        run: |
+          cat > apps.json <<'FIM'
+          [
+            {"app": "vindex", "repo": "Vindex", "apk": "Vindex.apk", "roteiro": "vindex", "indice": 1},
+            {"app": "venus", "repo": "Venus-core", "apk": "Venus.apk", "roteiro": "explorar", "indice": 2},
+            {"app": "vortex", "repo": "Vortex", "apk": "Vortex.apk", "roteiro": "explorar", "indice": 3},
+            {"app": "velox", "repo": "Velox-gaming-search", "apk": "Velox.apk", "roteiro": "explorar", "indice": 4},
+            {"app": "voxix", "repo": "voxix", "apk": "Voxix.apk", "roteiro": "explorar", "indice": 5},
+            {"app": "vyntem", "repo": "vyntem", "apk": "Vyntem.apk", "roteiro": "explorar", "indice": 6},
+            {"app": "vspace", "repo": "v-space", "apk": "V-Space.apk", "roteiro": "explorar", "indice": 7},
+            {"app": "drive", "repo": "vetorial-drive", "apk": "VetorialDrive.apk", "roteiro": "explorar", "indice": 8},
+            {"app": "vetogoshi", "repo": "vetogoshi", "apk": "Vetogoshi.apk", "roteiro": "explorar", "indice": 9}
+          ]
+          FIM
+          matriz=$(jq -c --arg app "$PEDIDO" '[.[] | select($app == "todos" or .app == $app)]' apps.json)
+          if [ "$matriz" = "[]" ]; then echo "::error::App fora da lista"; exit 1; fi
+          echo "matriz={\"include\":$matriz}" >> "$GITHUB_OUTPUT"
   testar:
+    needs: escolher
     runs-on: ubuntu-latest
     timeout-minutes: 25
     name: ${{ matrix.app }}
     strategy:
       fail-fast: false
       max-parallel: 5
-      matrix:
-        include:
-          - { app: vindex, repo: Vindex, apk: Vindex.apk, roteiro: vindex, indice: 1 }
-          - { app: venus, repo: Venus-core, apk: Venus.apk, roteiro: explorar, indice: 2 }
-          - { app: vortex, repo: Vortex, apk: Vortex.apk, roteiro: explorar, indice: 3 }
-          - { app: velox, repo: Velox-gaming-search, apk: Velox.apk, roteiro: explorar, indice: 4 }
-          - { app: voxix, repo: voxix, apk: Voxix.apk, roteiro: explorar, indice: 5 }
-          - { app: vyntem, repo: vyntem, apk: Vyntem.apk, roteiro: explorar, indice: 6 }
-          - { app: vspace, repo: v-space, apk: V-Space.apk, roteiro: explorar, indice: 7 }
-          - { app: drive, repo: vetorial-drive, apk: VetorialDrive.apk, roteiro: explorar, indice: 8 }
-          - { app: vetogoshi, repo: vetogoshi, apk: Vetogoshi.apk, roteiro: explorar, indice: 9 }
+      matrix: ${{ fromJSON(needs.escolher.outputs.matriz) }}
     steps:
       - uses: actions/checkout@v4
         with:
