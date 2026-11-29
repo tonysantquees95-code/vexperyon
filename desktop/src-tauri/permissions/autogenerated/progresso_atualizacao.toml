@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-progresso-atualizacao"
+description = "Enables the progresso_atualizacao command without any pre-configured scope."
+commands.allow = ["progresso_atualizacao"]
+
+[[permission]]
+identifier = "deny-progresso-atualizacao"
+description = "Denies the progresso_atualizacao command without any pre-configured scope."
+commands.deny = ["progresso_atualizacao"]

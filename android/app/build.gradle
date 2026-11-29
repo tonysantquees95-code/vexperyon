@@ -1,0 +1,22 @@
+plugins { id "com.android.application" }
+
+// a versão é a do build (1.<número>), para o app e o Vindex compararem com a última publicada
+def numero = (System.getenv("VEXPERYON_BUILD") ?: "1") as int
+
+android {
+    namespace "tech.vetorial.vexperyon"
+    compileSdk 35
+    defaultConfig {
+        applicationId "tech.vetorial.vexperyon"
+        minSdk 30
+        targetSdk 35
+        versionCode numero
+        versionName "1.${numero}"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // o APK sai sem assinatura; a chave permanente é aplicada depois (.github/assinar-apk.sh)
+    buildTypes { release { minifyEnabled false } }
+}

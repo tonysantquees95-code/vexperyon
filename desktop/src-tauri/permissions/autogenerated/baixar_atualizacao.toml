@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-baixar-atualizacao"
+description = "Enables the baixar_atualizacao command without any pre-configured scope."
+commands.allow = ["baixar_atualizacao"]
+
+[[permission]]
+identifier = "deny-baixar-atualizacao"
+description = "Denies the baixar_atualizacao command without any pre-configured scope."
+commands.deny = ["baixar_atualizacao"]

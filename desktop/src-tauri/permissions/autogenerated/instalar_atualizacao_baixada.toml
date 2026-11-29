@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-instalar-atualizacao-baixada"
+description = "Enables the instalar_atualizacao_baixada command without any pre-configured scope."
+commands.allow = ["instalar_atualizacao_baixada"]
+
+[[permission]]
+identifier = "deny-instalar-atualizacao-baixada"
+description = "Denies the instalar_atualizacao_baixada command without any pre-configured scope."
+commands.deny = ["instalar_atualizacao_baixada"]

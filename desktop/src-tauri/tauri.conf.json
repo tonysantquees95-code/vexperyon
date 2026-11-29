@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vexperyon",
+  "version": "1.0.0",
+  "identifier": "tech.vetorial.vexperyon",
+  "build": { "frontendDist": "../pagina" },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "Vexperyon",
+        "url": "https://venus-servidor.tonysantquees95.workers.dev/vexperyon",
+        "width": 1100,
+        "height": 760,
+        "minWidth": 420,
+        "minHeight": 600,
+        "backgroundColor": "#05070f"
+      }
+    ],
+    "security": { "csp": "default-src 'self'" }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "windows": { "nsis": { "installMode": "currentUser", "languages": ["PortugueseBR"] } }
+  }
+}
