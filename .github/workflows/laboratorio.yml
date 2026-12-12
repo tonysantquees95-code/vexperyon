@@ -28,17 +28,23 @@ jobs:
         env:
           PEDIDO: ${{ inputs.app || 'todos' }} # só entra como dado (nunca dentro do comando)
         run: |
+          case "$PEDIDO" in
+            vindex) PEDIDO=vlop-clean ;;
+            venus) PEDIDO=mayvis-ai ;;
+            vortex) PEDIDO=royalhub ;;
+            velox) PEDIDO=15-browser ;;
+            vyntem) PEDIDO=vyntenial ;;
+          esac
           cat > apps.json <<'FIM'
           [
-            {"app": "vindex", "repo": "Vindex", "apk": "Vindex.apk", "roteiro": "vindex", "indice": 1},
-            {"app": "venus", "repo": "Venus-core", "apk": "Venus.apk", "roteiro": "explorar", "indice": 2},
-            {"app": "vortex", "repo": "Vortex", "apk": "Vortex.apk", "roteiro": "explorar", "indice": 3},
-            {"app": "velox", "repo": "Velox-gaming-search", "apk": "Velox.apk", "roteiro": "explorar", "indice": 4},
-            {"app": "voxix", "repo": "voxix", "apk": "Voxix.apk", "roteiro": "explorar", "indice": 5},
-            {"app": "vyntem", "repo": "vyntem", "apk": "Vyntem.apk", "roteiro": "explorar", "indice": 6},
-            {"app": "vspace", "repo": "v-space", "apk": "V-Space.apk", "roteiro": "explorar", "indice": 7},
+            {"app": "vlop-clean", "repo": "vlop-clean", "apk": "Vindex.apk", "roteiro": "vlop-clean", "indice": 1},
+            {"app": "mayvis-ai", "repo": "mayvis-ai", "apk": "Venus.apk", "roteiro": "explorar", "indice": 2},
+            {"app": "royalhub", "repo": "royalhub", "apk": "Vortex.apk", "roteiro": "explorar", "indice": 3},
+            {"app": "15-browser", "repo": "15-browser", "apk": "Velox.apk", "roteiro": "explorar", "indice": 4},
+            {"app": "vyntenial", "repo": "vyntenial", "apk": "Vyntem.apk", "roteiro": "explorar", "indice": 6},
             {"app": "drive", "repo": "vetorial-drive", "apk": "VetorialDrive.apk", "roteiro": "explorar", "indice": 8},
-            {"app": "vetogoshi", "repo": "vetogoshi", "apk": "Vetogoshi.apk", "roteiro": "explorar", "indice": 9}
+            {"app": "vetogoshi", "repo": "vetogoshi", "apk": "Vetogoshi.apk", "roteiro": "explorar", "indice": 9},
+            {"app": "brazzuca", "repo": "brazzuca", "apk": "Brazzuca.apk", "roteiro": "explorar", "indice": 10}
           ]
           FIM
           matriz=$(jq -c --arg app "$PEDIDO" '[.[] | select($app == "todos" or .app == $app)]' apps.json)

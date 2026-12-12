@@ -9,6 +9,7 @@ Nos *Secrets* do Actions deste repositório: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE
 ## Últimas movimentações
 | Data | O que mudou | Onde |
 |---|---|---|
+| 2026-12-11 | Laboratório pós-renomeação: roteiro espera "Bem-vindo ao Vlop Clean" (novo `roteiros/vlop-clean.json`); matriz nova (repos renomeados, sem voxix/v-space encerrados, com brazzuca e 15-browser) vai no patch de workflow do PR, porque o app do GitHub da Muse não escreve em `.github/workflows` | `laboratorio/`, workflow |
 | 2026-11-29 | Apps próprios: Android e Windows abrem o painel, atualizam por dentro e entregam o PDF. Versões saem como releases `1.N` e aparecem no Painel Dev e no Vindex | `android/`, `desktop/`, `.github/workflows/app.yml` |
 | 2026-11-29 | O laboratório aceita testar um app só (entrada `app`, usada pelo botão Testar do painel), sem cancelar o teste dos outros | workflow |
 | 2026-11-28 | O laboratório testa os 9 apps Android. Vindex tem roteiro próprio; os outros usam a exploração segura (apresentação, e-mail falso sem enviar, botão Voltar) | `laboratorio/testar.py`, `laboratorio/roteiros/`, workflow |
