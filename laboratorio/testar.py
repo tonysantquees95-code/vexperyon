@@ -196,5 +196,9 @@ queda = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
 vivo = bool(adb("shell", "pidof", pacote).strip())
 (saida / "resultado.json").write_text(json.dumps({"passos": passos, "app_aberto_no_fim": vivo, "houve_queda": pacote in queda}, ensure_ascii=False, indent=2))
 print(json.dumps(passos, ensure_ascii=False, indent=2))
+for p in passos:
+    if p["resultado"] == "falhou":
+        # anotação pública só com passo e motivo genérico (nunca conteúdo de tela)
+        print(f"::error::passo {p['n']} falhou: {p['passo']} — {p.get('motivo', 'sem motivo registrado')}")
 print(f"RESUMO pacote={pacote} telas={len(passos)} falhas={sum(p['resultado'] == 'falhou' for p in passos)} queda={'sim' if pacote in queda else 'nao'} aberto_no_fim={'sim' if vivo else 'nao'}")
 sys.exit(1 if pacote in queda or any(p["resultado"] == "falhou" for p in passos) else 0)
