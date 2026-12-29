@@ -1,5 +1,15 @@
 # Vexperyon · Ponte para o seu celular
 
+[![GitHub stars](https://img.shields.io/github/stars/tonysantquees95-code/vexperyon?style=social)](https://github.com/tonysantquees95-code/vexperyon/stargazers)
+
+⭐ **Curtiu? Deixe uma estrela!** Sou o Toni, desenvolvedor vibecode solo da Vetorial Tech — cada estrela ajuda a divulgar meu trabalho e meus projetos. Obrigado!
+
+⭐ **Liked it? Leave a star!** I'm Toni, a solo vibecode developer behind Vetorial Tech — every star helps spread the word about my work and projects. Thank you!
+
+## English
+
+Vetorial Tech internal tool, in connection-testing phase.
+
 Ferramenta interna da Vetorial Tech, em **fase de prova de conexão**.
 
 ## Laboratório de testes (caminho atual)
